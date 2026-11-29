@@ -1,6 +1,7 @@
 package br.unicamp.bibliotech.persistence;
 
 import br.unicamp.bibliotech.exception.PersistenciaException;
+import br.unicamp.bibliotech.model.Aluno;
 import br.unicamp.bibliotech.model.Biblioteca;
 import br.unicamp.bibliotech.model.Bibliotecario;
 import br.unicamp.bibliotech.model.Emprestimo;
@@ -124,6 +125,9 @@ public class PersistenciaXML {
             String senha = textoFilho(el, "senha");
             if ("bibliotecario".equalsIgnoreCase(tipo)) {
                 usuarios.add(new Bibliotecario(nome, email, senha, matricula));
+            } else if ("aluno".equalsIgnoreCase(tipo)) {
+                String curso = textoFilho(el, "curso");
+                usuarios.add(new Aluno(nome, email, senha, matricula, curso));
             } else if ("leitor".equalsIgnoreCase(tipo)) {
                 usuarios.add(new Leitor(nome, email, senha, matricula));
             } else {
@@ -209,11 +213,22 @@ public class PersistenciaXML {
 
         for (Usuario usuario : usuarios) {
             Element el = doc.createElement("usuario");
-            el.setAttribute("tipo", usuario instanceof Bibliotecario ? "bibliotecario" : "leitor");
+            String tipo;
+            if (usuario instanceof Bibliotecario) {
+                tipo = "bibliotecario";
+            } else if (usuario instanceof Aluno) {
+                tipo = "aluno";
+            } else {
+                tipo = "leitor";
+            }
+            el.setAttribute("tipo", tipo);
             adicionarElementoTexto(doc, el, "matricula", usuario.getMatricula());
             adicionarElementoTexto(doc, el, "nome", usuario.getNome());
             adicionarElementoTexto(doc, el, "email", usuario.getEmail());
             adicionarElementoTexto(doc, el, "senha", usuario.getSenha());
+            if (usuario instanceof Aluno aluno) {
+                adicionarElementoTexto(doc, el, "curso", aluno.getCurso());
+            }
             raiz.appendChild(el);
         }
         salvarDocumento(doc, diretorio.resolve(ARQUIVO_USUARIOS));

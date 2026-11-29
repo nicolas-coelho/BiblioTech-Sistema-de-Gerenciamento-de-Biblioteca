@@ -1,5 +1,6 @@
 package br.unicamp.bibliotech.ui;
 
+import br.unicamp.bibliotech.model.Aluno;
 import br.unicamp.bibliotech.model.Biblioteca;
 import br.unicamp.bibliotech.model.Emprestimo;
 import br.unicamp.bibliotech.model.Item;
@@ -40,9 +41,12 @@ public class TelaLeitor {
         abas.getTabs().add(criarAbaMeusEmprestimos());
         abas.getTabs().add(criarAbaHistorico());
 
+        String textoUsuario = leitor instanceof Aluno aluno
+                ? "Aluno: " + aluno.getNome() + " (RA " + aluno.getRa() + " - " + aluno.getCurso() + ")"
+                : "Leitor: " + leitor.getNome() + " (" + leitor.getMatricula() + ")";
+
         root = new BorderPane();
-        root.setTop(UiHelpers.criarBarraSuperior(
-                "Leitor: " + leitor.getNome() + " (" + leitor.getMatricula() + ")", aoSair));
+        root.setTop(UiHelpers.criarBarraSuperior(textoUsuario, aoSair));
         root.setCenter(abas);
 
         atualizarTudo("");

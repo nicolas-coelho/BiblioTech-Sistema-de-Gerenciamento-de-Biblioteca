@@ -1,0 +1,132 @@
+================================================================================
+ROTEIRO DE APRESENTAÇÃO — BIBLIOTECH (MC322A)
+Sistema de Gerenciamento de Biblioteca
+================================================================================
+
+Tempo alvo: 5 minutos (tolerância de 4 a 6 minutos, conforme enunciado)
+Formato: Demonstração prática ("hands on") no VS Code + JavaFX + terminal (sem slides)
+
+Grupo:
+- William Jun Nakase (RA 250566 - wjnakase)
+- Daniel Henrique Sartoreli da Silva (RA 275821 - dani28082005)
+- Nicolas de Oliveira Amazonas (RA 281847 - n281847-tech)
+- Nicolas Paes Leme Coelho (RA 187450 - nicolas-coelho)
+
+--------------------------------------------------------------------------------
+ANTES DE GRAVAR (CHECKLIST RÁPIDO)
+--------------------------------------------------------------------------------
+1. Fechar instâncias antigas da aplicação para evitar conflito na pasta build/.
+2. Se quiser demonstrar os dados iniciais limpos, apagar a pasta dados/ antes de gravar.
+3. Deixar o VS Code aberto com a árvore de pacotes visível e estes arquivos em abas:
+   - Usuario.java, Item.java, EstrategiaCalculoPrazo.java, PrazoLivro.java,
+     PersistenciaXML.java, BibliotecaTest.java.
+4. Deixar o terminal pronto na raiz do projeto (BiblioTech).
+
+================================================================================
+BLOCO 1 — VISÃO GERAL E ARQUITETURA POO (0:00 a 1:15) -> Integrante 1
+================================================================================
+[Na tela: VS Code mostrando a estrutura de pacotes em src/main/java]
+
+Fala sugerida:
+"Olá! Nós somos o grupo do BiblioTech, um sistema de gerenciamento de biblioteca
+desenvolvido em Java 21 com Gradle e interface gráfica em JavaFX para a disciplina
+de MC322A.
+
+Organizamos o projeto em pacotes bem separados: model, strategy, exception,
+persistence e ui.
+
+Para atender aos conceitos de Programação Orientada a Objetos:
+- Temos duas classes abstratas: Usuario (com as subclasses Bibliotecario, Leitor
+  e Aluno) e Item (com as subclasses Livro e Revista), explorando polimorfismo.
+- Usamos e implementamos interfaces: Autenticavel para login, Comparable<Item>
+  para ordenação do acervo e EstrategiaCalculoPrazo.
+- Aplicamos o padrão de projeto Strategy na interface EstrategiaCalculoPrazo,
+  com as estratégias PrazoLivro (14 dias) e PrazoRevista (7 dias). Assim o cálculo
+  de devolução varia pelo tipo do item sem acoplar condicionais na circulação.
+- Também definimos duas exceções próprias: AutenticacaoException e
+  PersistenciaException."
+
+================================================================================
+BLOCO 2 — LOGIN, EXCEÇÕES E PERFIL ALUNO/LEITOR (1:15 a 2:30) -> Integrante 2
+================================================================================
+[Na tela: rodar ".\gradlew.bat run" e mostrar a tela de Login em JavaFX]
+
+Ações ao vivo:
+1. Tentar entrar com senha errada -> mostrar a mensagem de AutenticacaoException
+   tratada amigavelmente sem stack trace.
+2. Clicar em "Criar conta de Aluno", preencher Nome, RA, Curso, E-mail e Senha e
+   confirmar.
+3. Fazer login com o aluno recém-criado (ou com joao@bibliotech.com / 1234).
+4. Na tela do Leitor/Aluno:
+   - Mostrar a barra superior identificando o aluno com RA e curso.
+   - Na aba "Acervo", pesquisar por "Java" e mostrar os exemplares disponíveis e o
+     prazo (14 dias para livro, 7 para revista).
+   - Mostrar rapidamente as abas "Meus Empréstimos" e "Histórico".
+   - Clicar em "Sair".
+
+Fala sugerida:
+"Executando a aplicação, chegamos à tela de login. Se informarmos credenciais
+inválidas, o sistema lança AutenticacaoException e exibe a mensagem na interface
+sem quebrar a execução.
+Temos também a opção de autocadastro de Aluno, que herda de Leitor e adiciona RA
+e curso. Entrando com o perfil de aluno, o usuário pode pesquisar itens no acervo,
+ver disponibilidade e prazo de cada tipo de material, além de acompanhar seus
+empréstimos ativos e histórico."
+
+================================================================================
+BLOCO 3 — PAINEL DO BIBLIOTECÁRIO E CIRCULAÇÃO (2:30 a 3:55) -> Integrante 3
+================================================================================
+[Na tela: entrar com admin@bibliotech.com / 1234]
+
+Ações ao vivo:
+1. Aba "Acervo": mostrar "Cadastrar Item" (destacando a alternância Autor / Nº da
+   Edição) ou editar um item existente.
+2. Aba "Usuários": mostrar a tabela listando o aluno criado no Bloco 2 com matrícula/RA,
+   perfil "Aluno" e curso.
+3. Aba "Empréstimos e Devoluções":
+   - Selecionar o aluno e um livro disponível -> clicar em "Registrar Empréstimo"
+     (mostrar a data prevista calculada automaticamente e o exemplar reduzido no acervo).
+   - Selecionar o empréstimo ativo na tabela e clicar em "Registrar Devolução"
+     (mostrar o exemplar retornando ao acervo e o cálculo de multa caso haja atraso).
+4. Passar rapidamente pelas abas "Atrasos" e "Histórico" (mostrando o filtro por leitor).
+
+Fala sugerida:
+"Já no perfil de Bibliotecário, temos o controle completo do sistema: gestão do
+acervo (com validação para não reduzir a quantidade abaixo dos exemplares
+emprestados nem remover itens com empréstimo ativo), gestão de usuários — onde já
+aparece o aluno que acabamos de criar —, registro de empréstimos e devoluções com
+cálculo automático de prazo e multa de R$ 2,00 por dia de atraso, além da consulta
+de atrasos e histórico por leitor."
+
+================================================================================
+BLOCO 4 — PERSISTÊNCIA XML, TESTES, ADAPTAÇÕES E DESAFIOS (3:55 a 5:00) -> Integrante 4
+================================================================================
+[Na tela: mostrar rapidamente a pasta dados/ (usuarios.xml, acervo.xml,
+ emprestimos.xml) e rodar ".\gradlew.bat test" no terminal]
+
+Ações ao vivo:
+1. Fechar a aplicação, mostrar que os arquivos XML foram gravados na pasta dados/
+   e abrir brevemente usuarios.xml para mostrar o registro do novo aluno salvo.
+2. No terminal, rodar: .\gradlew.bat test
+3. Mostrar o build bem-sucedido sem warnings e os testes passando.
+
+Fala sugerida:
+"Toda alteração feita na interface é salva automaticamente em três arquivos XML
+na pasta dados/ usando DOM nativo do Java na classe PersistenciaXML, tratando
+falhas de leitura e escrita com PersistenciaException. Como vimos, o aluno criado
+pela interface já está persistido no usuarios.xml.
+
+Sobre aderência à proposta e desafios enfrentados:
+- Mantivemos todas as 19 funções especificadas no documento inicial.
+- Como evolução documentada em relação ao UML original, usamos LocalDate no lugar
+  de Date para simplificar o cálculo de prazos e atrasos, adicionamos as interfaces
+  Autenticavel e Comparable<Item> para enriquecer o polimorfismo, e incluímos a
+  subclasse Aluno especializada de Leitor.
+- Nosso maior desafio foi coordenar a consistência entre a persistência XML, as
+  regras de bloqueio na remoção/edição e a atualização em tempo real das tabelas no
+  JavaFX sem warnings de compilação.
+
+Para finalizar, rodamos a suíte de testes unitários com JUnit 5, cobrindo
+autenticação, Strategy de prazos, regras de empréstimo/multa, usuário Aluno e
+persistência XML — todos passando sem erros ou warnings. Obrigado!"
+================================================================================

@@ -7,6 +7,9 @@ plugins {
 group = 'br.unicamp.bibliotech'
 version = '1.0.0'
 
+// Evita bloqueios/atributos ReadOnly em pastas sincronizadas de Documentos no Windows
+layout.buildDirectory.set(file("${System.getProperty('java.io.tmpdir')}/bibliotech-build"))
+
 repositories {
     mavenCentral()
 }

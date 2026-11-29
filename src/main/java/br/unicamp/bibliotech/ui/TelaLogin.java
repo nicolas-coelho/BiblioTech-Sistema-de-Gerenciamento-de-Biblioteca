@@ -1,17 +1,23 @@
 package br.unicamp.bibliotech.ui;
 
 import br.unicamp.bibliotech.exception.AutenticacaoException;
+import br.unicamp.bibliotech.exception.PersistenciaException;
+import br.unicamp.bibliotech.model.Aluno;
 import br.unicamp.bibliotech.model.Biblioteca;
 import br.unicamp.bibliotech.model.Usuario;
+import java.util.Optional;
 import java.util.function.Consumer;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Parent;
 import javafx.scene.control.Button;
+import javafx.scene.control.ButtonType;
+import javafx.scene.control.Dialog;
 import javafx.scene.control.Label;
 import javafx.scene.control.PasswordField;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.GridPane;
+import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 
 /**
@@ -60,12 +66,59 @@ public class TelaLogin {
             }
         });
 
+        Button btnCriarAluno = new Button("Criar conta de Aluno");
+        btnCriarAluno.setOnAction(e -> abrirDialogoCadastroAluno(biblioteca, txtEmail));
+
+        HBox botoes = new HBox(10, btnEntrar, btnCriarAluno);
+        botoes.setAlignment(Pos.CENTER);
+
         Label lblDica = new Label("Padrão: admin@bibliotech.com / 1234  |  joao@bibliotech.com / 1234");
         lblDica.setStyle("-fx-font-size: 11px; -fx-text-fill: #6c757d;");
 
-        root = new VBox(14, lblTitulo, lblSubtitulo, form, btnEntrar, lblMensagem, lblDica);
+        root = new VBox(12, lblTitulo, lblSubtitulo, form, botoes, lblMensagem, lblDica);
         root.setAlignment(Pos.CENTER);
         root.setPadding(new Insets(24));
+    }
+
+    private void abrirDialogoCadastroAluno(Biblioteca biblioteca, TextField txtEmailLogin) {
+        Dialog<ButtonType> dialog = new Dialog<>();
+        dialog.setTitle("Criar Conta de Aluno");
+        dialog.getDialogPane().getButtonTypes().addAll(ButtonType.OK, ButtonType.CANCEL);
+
+        TextField txtNome = new TextField();
+        TextField txtRa = new TextField();
+        TextField txtCurso = new TextField();
+        TextField txtEmail = new TextField();
+        PasswordField txtSenha = new PasswordField();
+
+        GridPane grid = new GridPane();
+        grid.setHgap(10);
+        grid.setVgap(8);
+        grid.add(new Label("Nome:"), 0, 0);
+        grid.add(txtNome, 1, 0);
+        grid.add(new Label("RA:"), 0, 1);
+        grid.add(txtRa, 1, 1);
+        grid.add(new Label("Curso:"), 0, 2);
+        grid.add(txtCurso, 1, 2);
+        grid.add(new Label("E-mail:"), 0, 3);
+        grid.add(txtEmail, 1, 3);
+        grid.add(new Label("Senha:"), 0, 4);
+        grid.add(txtSenha, 1, 4);
+        dialog.getDialogPane().setContent(grid);
+
+        Optional<ButtonType> resultado = dialog.showAndWait();
+        if (resultado.isPresent() && resultado.get() == ButtonType.OK) {
+            try {
+                Aluno aluno = new Aluno(txtNome.getText(), txtEmail.getText(),
+                        txtSenha.getText(), txtRa.getText(), txtCurso.getText());
+                biblioteca.cadastrarUsuario(aluno);
+                txtEmailLogin.setText(aluno.getEmail());
+                UiHelpers.mostrarInfo("Conta criada",
+                        "Aluno cadastrado com sucesso! Agora você pode entrar com seu e-mail e senha.");
+            } catch (IllegalArgumentException | PersistenciaException ex) {
+                UiHelpers.mostrarErro("Não foi possível criar conta", ex.getMessage());
+            }
+        }
     }
 
     public Parent getRoot() {

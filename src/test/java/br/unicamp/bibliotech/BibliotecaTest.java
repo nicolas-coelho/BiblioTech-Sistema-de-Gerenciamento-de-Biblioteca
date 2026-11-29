@@ -8,6 +8,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import br.unicamp.bibliotech.exception.AutenticacaoException;
 import br.unicamp.bibliotech.exception.PersistenciaException;
+import br.unicamp.bibliotech.model.Aluno;
 import br.unicamp.bibliotech.model.Biblioteca;
 import br.unicamp.bibliotech.model.Bibliotecario;
 import br.unicamp.bibliotech.model.Emprestimo;
@@ -121,5 +122,24 @@ class BibliotecaTest {
         assertTrue(leitor1.consultarEmprestimos(biblioteca).isEmpty());
         assertEquals(1, leitor1.consultarHistorico(biblioteca).size());
         assertEquals(2, biblioteca.consultarHistorico(null).size());
+    }
+
+    @Test
+    void deveCadastrarAutenticarEEmprestarParaUsuarioAluno()
+            throws PersistenciaException, AutenticacaoException {
+        Aluno aluno = new Aluno("Lucas Mendes", "lucas@unicamp.br", "abc123", "281999", "Ciência da Computação");
+        biblioteca.cadastrarUsuario(aluno);
+
+        Usuario autenticado = biblioteca.autenticar("lucas@unicamp.br", "abc123");
+        Aluno alunoAutenticado = assertInstanceOf(Aluno.class, autenticado);
+        assertEquals("Aluno", alunoAutenticado.getPerfil());
+        assertEquals("281999", alunoAutenticado.getRa());
+        assertEquals("Ciência da Computação", alunoAutenticado.getCurso());
+        assertTrue(biblioteca.listarLeitores().contains(aluno));
+
+        Emprestimo emprestimo = biblioteca.registrarEmprestimo(aluno, livro, LocalDate.of(2026, 11, 1));
+        assertEquals(1, aluno.consultarEmprestimos(biblioteca).size());
+        assertEquals(1, aluno.consultarHistorico(biblioteca).size());
+        assertEquals(emprestimo.getId(), aluno.consultarEmprestimos(biblioteca).get(0).getId());
     }
 }

@@ -8,6 +8,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import br.unicamp.bibliotech.exception.AutenticacaoException;
 import br.unicamp.bibliotech.exception.PersistenciaException;
+import br.unicamp.bibliotech.model.Aluno;
 import br.unicamp.bibliotech.model.Biblioteca;
 import br.unicamp.bibliotech.model.Bibliotecario;
 import br.unicamp.bibliotech.model.Emprestimo;
@@ -35,11 +36,13 @@ class PersistenciaXMLTest {
 
         Bibliotecario bib = new Bibliotecario("Ana", "ana@bib.com", "segredo", "BIB99");
         Leitor leitor = new Leitor("Pedro", "pedro@bib.com", "123", "RA99");
+        Aluno aluno = new Aluno("Carla", "carla@unicamp.br", "456", "RA2026", "Engenharia de Computação");
         Livro livro = new Livro("L99", "Arquitetura Limpa", "Alta Books", 2019, 3, "Robert Martin");
         Revista revista = new Revista("R99", "Tech Brasil", "Abril", 2026, 2, 15);
 
         origem.cadastrarUsuario(bib);
         origem.cadastrarUsuario(leitor);
+        origem.cadastrarUsuario(aluno);
         origem.cadastrarItem(livro);
         origem.cadastrarItem(revista);
 
@@ -53,10 +56,13 @@ class PersistenciaXMLTest {
         Biblioteca destino = new Biblioteca(persistencia);
         destino.carregarDados();
 
-        assertEquals(2, destino.listarUsuarios().size());
+        assertEquals(3, destino.listarUsuarios().size());
         assertEquals(2, destino.listarAcervo().size());
         assertEquals(2, destino.listarTodosEmprestimos().size());
         assertNotNull(destino.autenticar("ana@bib.com", "segredo"));
+        Aluno alunoRecarregado = (Aluno) destino.autenticar("carla@unicamp.br", "456");
+        assertEquals("RA2026", alunoRecarregado.getRa());
+        assertEquals("Engenharia de Computação", alunoRecarregado.getCurso());
 
         assertEquals(2, destino.buscarItemPorCodigo("L99").consultarDisponibilidade());
         assertEquals(2, destino.buscarItemPorCodigo("R99").consultarDisponibilidade());

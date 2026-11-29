@@ -1,6 +1,7 @@
 package br.unicamp.bibliotech.ui;
 
 import br.unicamp.bibliotech.exception.PersistenciaException;
+import br.unicamp.bibliotech.model.Aluno;
 import br.unicamp.bibliotech.model.Biblioteca;
 import br.unicamp.bibliotech.model.Bibliotecario;
 import br.unicamp.bibliotech.model.Emprestimo;
@@ -119,8 +120,10 @@ public class TelaBibliotecario {
         tabelaUsuarios.setPlaceholder(new Label("Nenhum usuário cadastrado."));
         tabelaUsuarios.getColumns().add(UiHelpers.coluna("Matrícula", 110, Usuario::getMatricula));
         tabelaUsuarios.getColumns().add(UiHelpers.coluna("Perfil", 120, Usuario::getPerfil));
-        tabelaUsuarios.getColumns().add(UiHelpers.coluna("Nome", 240, Usuario::getNome));
-        tabelaUsuarios.getColumns().add(UiHelpers.coluna("E-mail", 260, Usuario::getEmail));
+        tabelaUsuarios.getColumns().add(UiHelpers.coluna("Nome", 210, Usuario::getNome));
+        tabelaUsuarios.getColumns().add(UiHelpers.coluna("Curso", 170,
+                usuario -> usuario instanceof Aluno aluno ? aluno.getCurso() : "-"));
+        tabelaUsuarios.getColumns().add(UiHelpers.coluna("E-mail", 240, Usuario::getEmail));
         VBox.setVgrow(tabelaUsuarios, Priority.ALWAYS);
 
         Button btnCadastrar = new Button("Cadastrar Usuário");
@@ -345,16 +348,39 @@ public class TelaBibliotecario {
         dialog.getDialogPane().getButtonTypes().addAll(ButtonType.OK, ButtonType.CANCEL);
 
         ComboBox<String> comboPerfil = new ComboBox<>(
-                FXCollections.observableArrayList("Leitor", "Bibliotecário"));
-        comboPerfil.setValue("Leitor");
+                FXCollections.observableArrayList("Aluno", "Leitor", "Bibliotecário"));
+        comboPerfil.setValue("Aluno");
         TextField txtMatricula = new TextField();
         TextField txtNome = new TextField();
+        TextField txtCurso = new TextField();
         TextField txtEmail = new TextField();
         PasswordField txtSenha = new PasswordField();
 
-        Label lblMatricula = new Label("Matrícula:");
-        comboPerfil.setOnAction(e -> lblMatricula.setText(
-                "Leitor".equals(comboPerfil.getValue()) ? "Matrícula:" : "Matrícula Funcional:"));
+        Label lblMatricula = new Label("RA:");
+        Label lblCurso = new Label("Curso:");
+
+        Runnable atualizarCamposPerfil = () -> {
+            String perfil = comboPerfil.getValue();
+            boolean ehAluno = "Aluno".equals(perfil);
+            if (ehAluno) {
+                lblMatricula.setText("RA:");
+            } else if ("Leitor".equals(perfil)) {
+                lblMatricula.setText("Matrícula:");
+            } else {
+                lblMatricula.setText("Matrícula Funcional:");
+            }
+            lblCurso.setVisible(ehAluno);
+            lblCurso.setManaged(ehAluno);
+            txtCurso.setVisible(ehAluno);
+            txtCurso.setManaged(ehAluno);
+            if (dialog.getDialogPane().getScene() != null
+                    && dialog.getDialogPane().getScene().getWindow() != null) {
+                dialog.getDialogPane().getScene().getWindow().sizeToScene();
+            }
+        };
+
+        comboPerfil.setOnAction(e -> atualizarCamposPerfil.run());
+        atualizarCamposPerfil.run();
 
         GridPane grid = new GridPane();
         grid.setHgap(10);
@@ -365,19 +391,29 @@ public class TelaBibliotecario {
         grid.add(txtMatricula, 1, 1);
         grid.add(new Label("Nome:"), 0, 2);
         grid.add(txtNome, 1, 2);
-        grid.add(new Label("E-mail:"), 0, 3);
-        grid.add(txtEmail, 1, 3);
-        grid.add(new Label("Senha:"), 0, 4);
-        grid.add(txtSenha, 1, 4);
+        grid.add(lblCurso, 0, 3);
+        grid.add(txtCurso, 1, 3);
+        grid.add(new Label("E-mail:"), 0, 4);
+        grid.add(txtEmail, 1, 4);
+        grid.add(new Label("Senha:"), 0, 5);
+        grid.add(txtSenha, 1, 5);
         dialog.getDialogPane().setContent(grid);
 
         Optional<ButtonType> resultado = dialog.showAndWait();
         if (resultado.isPresent() && resultado.get() == ButtonType.OK) {
             try {
-                Usuario novo = "Leitor".equals(comboPerfil.getValue())
-                        ? new Leitor(txtNome.getText(), txtEmail.getText(), txtSenha.getText(), txtMatricula.getText())
-                        : new Bibliotecario(txtNome.getText(), txtEmail.getText(),
-                                txtSenha.getText(), txtMatricula.getText());
+                String perfil = comboPerfil.getValue();
+                Usuario novo;
+                if ("Aluno".equals(perfil)) {
+                    novo = new Aluno(txtNome.getText(), txtEmail.getText(),
+                            txtSenha.getText(), txtMatricula.getText(), txtCurso.getText());
+                } else if ("Leitor".equals(perfil)) {
+                    novo = new Leitor(txtNome.getText(), txtEmail.getText(),
+                            txtSenha.getText(), txtMatricula.getText());
+                } else {
+                    novo = new Bibliotecario(txtNome.getText(), txtEmail.getText(),
+                            txtSenha.getText(), txtMatricula.getText());
+                }
                 bibliotecario.cadastrarUsuario(biblioteca, novo);
                 atualizarTudo();
             } catch (IllegalArgumentException | PersistenciaException ex) {
@@ -411,15 +447,29 @@ public class TelaBibliotecario {
         grid.add(txtEmail, 1, 1);
         grid.add(new Label("Senha:"), 0, 2);
         grid.add(txtSenha, 1, 2);
+
+        TextField txtCurso = null;
+        if (selecionado instanceof Aluno aluno) {
+            txtCurso = new TextField(aluno.getCurso());
+            grid.add(new Label("Curso:"), 0, 3);
+            grid.add(txtCurso, 1, 3);
+        }
         dialog.getDialogPane().setContent(grid);
 
         Optional<ButtonType> resultado = dialog.showAndWait();
         if (resultado.isPresent() && resultado.get() == ButtonType.OK) {
+            String cursoAnterior = selecionado instanceof Aluno a ? a.getCurso() : null;
             try {
+                if (selecionado instanceof Aluno aluno && txtCurso != null) {
+                    aluno.setCurso(txtCurso.getText());
+                }
                 bibliotecario.editarUsuario(biblioteca, selecionado.getMatricula(),
                         txtNome.getText(), txtEmail.getText(), txtSenha.getText());
                 atualizarTudo();
             } catch (IllegalArgumentException | PersistenciaException ex) {
+                if (selecionado instanceof Aluno aluno && cursoAnterior != null) {
+                    aluno.setCurso(cursoAnterior);
+                }
                 UiHelpers.mostrarErro("Não foi possível editar usuário", ex.getMessage());
             }
         }
