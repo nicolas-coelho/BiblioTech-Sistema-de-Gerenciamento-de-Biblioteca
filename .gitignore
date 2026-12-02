@@ -4,4 +4,4 @@ build/
 *.iml
 .vscode/
 out/
-dados/
+#dados/

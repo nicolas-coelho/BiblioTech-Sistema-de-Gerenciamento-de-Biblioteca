@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<acervo>
+  <item tipo="livro">
+    <codigo>R34</codigo>
+    <titulo>ABC|D</titulo>
+    <editora>eddd</editora>
+    <ano>2000</ano>
+    <quantidadeTotal>4</quantidadeTotal>
+    <quantidadeDisponivel>3</quantidadeDisponivel>
+    <autor>Eu</autor>
+  </item>
+  <item tipo="livro">
+    <codigo>A234</codigo>
+    <titulo>banana</titulo>
+    <editora>letras</editora>
+    <ano>2107</ano>
+    <quantidadeTotal>3</quantidadeTotal>
+    <quantidadeDisponivel>3</quantidadeDisponivel>
+    <autor>ninguem</autor>
+  </item>
+  <item tipo="livro">
+    <codigo>L002</codigo>
+    <titulo>Código Limpo</titulo>
+    <editora>Alta Books</editora>
+    <ano>2009</ano>
+    <quantidadeTotal>2</quantidadeTotal>
+    <quantidadeDisponivel>2</quantidadeDisponivel>
+    <autor>Robert C. Martin</autor>
+  </item>
+  <item tipo="revista">
+    <codigo>R001</codigo>
+    <titulo>Revista Ciência Hoje</titulo>
+    <editora>SBPC</editora>
+    <ano>2025</ano>
+    <quantidadeTotal>2</quantidadeTotal>
+    <quantidadeDisponivel>2</quantidadeDisponivel>
+    <numeroEdicao>412</numeroEdicao>
+  </item>
+  <item tipo="livro">
+    <codigo>D56</codigo>
+    <titulo>WWW23</titulo>
+    <editora>TYU</editora>
+    <ano>1500</ano>
+    <quantidadeTotal>10</quantidadeTotal>
+    <quantidadeDisponivel>9</quantidadeDisponivel>
+    <autor>VC</autor>
+  </item>
+</acervo>

@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<usuarios>
+  <usuario tipo="bibliotecario">
+    <matricula>BIB001</matricula>
+    <nome>Bibliotecário Admin</nome>
+    <email>admin@bibliotech.com</email>
+    <senha>1234</senha>
+  </usuario>
+  <usuario tipo="aluno">
+    <matricula>187450</matricula>
+    <nome>nicolas</nome>
+    <email>n187450@dac.unicamp.br</email>
+    <senha>1234</senha>
+    <curso>eca</curso>
+  </usuario>
+  <usuario tipo="aluno">
+    <matricula>12345</matricula>
+    <nome>teste de</nome>
+    <email>teste@teste</email>
+    <senha>teste</senha>
+    <curso>curso teste</curso>
+  </usuario>
+  <usuario tipo="aluno">
+    <matricula>275821</matricula>
+    <nome>daniel</nome>
+    <email>d275821@dac.unicamp.br</email>
+    <senha>1234</senha>
+    <curso>engenharia de controle e automação</curso>
+  </usuario>
+  <usuario tipo="aluno">
+    <matricula>654321</matricula>
+    <nome>daniel</nome>
+    <email>654321@dac.unicamp.br</email>
+    <senha>1234</senha>
+    <curso>agronomia</curso>
+  </usuario>
+  <usuario tipo="aluno">
+    <matricula>767676</matricula>
+    <nome>joao</nome>
+    <email>767676@gmail</email>
+    <senha>1234</senha>
+    <curso>agronomia</curso>
+  </usuario>
+  <usuario tipo="aluno">
+    <matricula>111222</matricula>
+    <nome>daniel</nome>
+    <email>111222@</email>
+    <senha>1234</senha>
+    <curso>agronomia</curso>
+  </usuario>
+</usuarios>
