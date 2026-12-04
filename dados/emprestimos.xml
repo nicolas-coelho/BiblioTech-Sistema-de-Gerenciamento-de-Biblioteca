@@ -60,4 +60,24 @@
     <multa>0.0</multa>
     <ativo>true</ativo>
   </emprestimo>
+  <emprestimo>
+    <id>7</id>
+    <leitorMatricula>187450</leitorMatricula>
+    <itemCodigo>A234</itemCodigo>
+    <dataEmprestimo>2026-12-03</dataEmprestimo>
+    <dataPrevistaDevolucao>2026-12-17</dataPrevistaDevolucao>
+    <dataDevolucao/>
+    <multa>0.0</multa>
+    <ativo>true</ativo>
+  </emprestimo>
+  <emprestimo>
+    <id>8</id>
+    <leitorMatricula>187450</leitorMatricula>
+    <itemCodigo>A234</itemCodigo>
+    <dataEmprestimo>2026-12-03</dataEmprestimo>
+    <dataPrevistaDevolucao>2026-12-17</dataPrevistaDevolucao>
+    <dataDevolucao/>
+    <multa>0.0</multa>
+    <ativo>true</ativo>
+  </emprestimo>
 </emprestimos>
